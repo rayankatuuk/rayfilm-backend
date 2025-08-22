@@ -1,38 +1,16 @@
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+const { createClient } = require("@supabase/supabase-js");
 
-// Memastikan folder upload sudah dibuat
-const uploadDir = path.join(__dirname, "../upload");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Initialize Supabase client
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_ANON_KEY;
+const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Konfigurasi penyimpanan multer
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const uploadDir =
-      process.env.NODE_ENV === "production"
-        ? "/tmp"
-        : path.join(__dirname, "../upload");
+// Use memory storage instead of disk storage
+const storage = multer.memoryStorage();
 
-    // Pastikan direktori ada
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: function (req, file, cb) {
-    // Membuat nama file dengan timestamp untuk menghindari nama yang sama
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const extension = path.extname(file.originalname);
-    cb(null, file.fieldname + "-" + uniqueSuffix + extension);
-  },
-});
-
-// Membuat filter untuk mengizinkan hanya file gambar
+// File filter remains the same
 const fileFilter = (req, file, cb) => {
-  // Menerima hanya format gambar yang umum
   const allowedMimes = [
     "image/jpeg",
     "image/png",
@@ -50,13 +28,13 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-// Konfigurasi multer
+// Configure multer with memory storage
 const upload = multer({
   storage: storage,
   fileFilter: fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024, // Batas ukuran file (5MB)
+    fileSize: 5 * 1024 * 1024, // 5MB limit
   },
 });
 
-module.exports = upload;
+module.exports = { upload, supabase };

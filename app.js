@@ -6,7 +6,18 @@ require("dotenv").config();
 const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
-app.use(cors());
+
+// Update CORS configuration to be more secure for production
+const corsOptions = {
+  origin:
+    process.env.NODE_ENV === "production"
+      ? [/\.vercel\.app$/, /rayfilm\.com$/] // Add your domains
+      : "*",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Register semua route sesuai ERD
