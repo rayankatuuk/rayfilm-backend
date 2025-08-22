@@ -1,5 +1,7 @@
 // Load environment variables dari .env
-require("dotenv").config();
+if (process.env.NODE_ENV !== "production") {
+  require("dotenv").config();
+}
 
 // Import app Express dari file app.js
 const app = require("./app");
@@ -15,10 +17,17 @@ db.sequelize
   .sync({ force: false }) // force: false agar tidak drop table setiap restart
   .then(() => {
     console.log("Database connected and synchronized.");
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
-    });
+
+    // Hanya jalankan server jika bukan di lingkungan production (Vercel)
+    if (process.env.NODE_ENV !== "production") {
+      app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+      });
+    }
   })
   .catch((err) => {
     console.error("Unable to connect to the database:", err);
   });
+
+// Export app untuk keperluan serverless function di Vercel
+module.exports = app;

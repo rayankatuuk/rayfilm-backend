@@ -11,6 +11,15 @@ if (!fs.existsSync(uploadDir)) {
 // Konfigurasi penyimpanan multer
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
+    const uploadDir =
+      process.env.NODE_ENV === "production"
+        ? "/tmp"
+        : path.join(__dirname, "../upload");
+
+    // Pastikan direktori ada
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
     cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
