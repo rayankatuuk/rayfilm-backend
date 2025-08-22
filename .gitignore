@@ -1,0 +1,17 @@
+node_modules/
+mission/
+tugas_advanced_backend/
+
+untuk tugas
+.env 
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+dist/
+build/
+
+.DS_Store
+Thumbs.db
